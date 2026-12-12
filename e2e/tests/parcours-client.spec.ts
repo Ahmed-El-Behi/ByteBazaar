@@ -19,6 +19,16 @@ test('inscription, panier, commande, suivi et annulation', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'Se déconnecter' })).toBeVisible();
   });
 
+  await test.step('session dans un cookie httpOnly, aucun jeton lisible par JavaScript', async () => {
+    const session = (await page.context().cookies()).find((c) => c.name === 'bb_session');
+    expect(session).toMatchObject({ httpOnly: true, sameSite: 'Strict', path: '/' });
+    const stored = await page.evaluate(() =>
+      JSON.stringify({ ...localStorage, ...sessionStorage }),
+    );
+    expect(stored).not.toContain(session!.value);
+    expect(stored).not.toMatch(/eyJ[\w-]+\.[\w-]+\./); // aucun jeton JWT
+  });
+
   await test.step('ajout au panier depuis une fiche produit', async () => {
     await page.goto('/produits?inStock=true');
     await page.locator('a.card.product').first().click();
@@ -78,6 +88,12 @@ test('inscription, panier, commande, suivi et annulation', async ({ page }) => {
 
   await test.step('déconnexion puis reconnexion', async () => {
     await page.getByRole('button', { name: 'Se déconnecter' }).click();
+    await expect(page.getByRole('link', { name: 'Connexion' }).first()).toBeVisible();
+    // Le cookie de session est effacé par l'API : une page rechargée reste déconnectée
+    await expect
+      .poll(async () => (await page.context().cookies()).some((c) => c.name === 'bb_session'))
+      .toBe(false);
+    await page.reload();
     await expect(page.getByRole('link', { name: 'Connexion' }).first()).toBeVisible();
     await login(page, email, password);
   });

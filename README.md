@@ -24,29 +24,79 @@ Boutique en ligne de composants PC et de périphériques pour la Tunisie (prix e
 
 ## Installation
 
-Prérequis : Node.js 22+, PostgreSQL 16+.
+Compter 10 minutes. Une fois lancé, le site est prêt à tester : catalogue complet, stock, 1 200 clients et
+près de 3 800 commandes de démonstration, et deux comptes prêts à l'emploi.
+
+### 1. Prérequis
+
+| Logiciel | Version | Vérifier |
+| --- | --- | --- |
+| [Node.js](https://nodejs.org) | 24 LTS (ou 22.22 et plus) | `node -v` |
+| [PostgreSQL](https://www.postgresql.org/download/) | 16 ou plus, avec le mot de passe de l'utilisateur `postgres` | `psql --version` |
+| [Git](https://git-scm.com) | — | `git --version` |
+
+### 2. Base de données
 
 ```bash
-# 1. API
-cd backend
-cp .env.example .env          # renseigner DATABASE_URL, JWT_SECRET, SMTP_*, FRONTEND_URL
-npm install
-npx prisma migrate deploy --config prisma7.config.ts
-npm run seed                  # importe le catalogue (relançable)
-npm run seed:stock            # stock de test reproductible (facultatif)
-npm run seed:demo-orders      # commandes de démonstration pour le tableau de bord (facultatif)
-npm run start:dev
-
-# 2. Site (autre terminal)
-cd frontend
-npm install
-npm start                     # http://localhost:4200
+psql -U postgres -c "CREATE DATABASE bytebazaar;"
 ```
+
+(Ou dans pgAdmin : clic droit sur *Databases* → *Create* → *Database…*, nom `bytebazaar`.)
+
+### 3. API (terminal 1)
+
+```bash
+git clone https://github.com/Ahmed-El-Behi/ByteBazaar.git
+cd ByteBazaar/backend
+cp .env.example .env
+```
+
+Ouvrir `backend/.env` et renseigner deux valeurs (les autres sont facultatives) :
+
+- `DATABASE_URL` : remplacer `motdepasse` par le mot de passe de l'utilisateur `postgres` ;
+- `JWT_SECRET` : une longue chaîne aléatoire, par exemple le résultat de
+  `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+
+Sans serveur SMTP, le site fonctionne normalement ; seuls les e-mails ne partent pas.
+
+```bash
+npm install
+npm run setup        # tables, catalogue, stock et données de démonstration (environ 1 minute)
+npm run start:dev    # API sur http://localhost:3000
+```
+
+### 4. Site (terminal 2)
+
+```bash
+cd ByteBazaar/frontend
+npm install
+npm start            # http://localhost:4200
+```
+
+### 5. Comptes de démonstration
+
+| Rôle | E-mail | Mot de passe | Pour tester |
+| --- | --- | --- | --- |
+| Client | `client@bytebazaar.test` | `ClientDemo2026` | Une vingtaine de commandes (dont une en route et une annulable), adresse enregistrée, panier, commande |
+| Administrateur | `admin@bytebazaar.test` | `AdminDemo2026` | Tableau de bord, gestion des commandes et du stock (menu *Admin*) |
+
+On peut aussi créer son propre compte avec *Inscription*. Ces deux comptes sont recréés à chaque
+`npm run seed:demo-orders`, et jamais en production (`NODE_ENV=production`).
 
 Documentation interactive de l'API (Swagger) : http://localhost:3000/docs, ou http://localhost:4200/api/docs à
 travers le site. Pour tester les routes protégées : `POST /auth/login`, puis coller le `accessToken` dans « Authorize ».
 
-Pour donner le rôle administrateur à un compte :
+### En cas de problème
+
+| Message | Solution |
+| --- | --- |
+| `JWT_SECRET manquant` | Renseigner `JWT_SECRET` dans `backend/.env`. |
+| `password authentication failed for user "postgres"` | Mauvais mot de passe dans `DATABASE_URL`. |
+| `database "bytebazaar" does not exist` | Créer la base (étape 2), nom en minuscules. |
+| `EADDRINUSE` ou `Port 4200 is already in use` | Un autre programme utilise le port 3000 ou 4200 : le fermer, ou répondre « oui » à Angular qui propose un autre port. |
+| Le site s'affiche mais reste vide | L'API n'est pas lancée (terminal 1), ou `npm run setup` n'a pas été exécuté. |
+
+Pour donner le rôle administrateur à un autre compte :
 
 ```sql
 UPDATE "User" SET role = 'ADMIN' WHERE email = 'vous@exemple.tn';
@@ -55,12 +105,14 @@ UPDATE "User" SET role = 'ADMIN' WHERE email = 'vous@exemple.tn';
 ## Mise en production
 
 - API : `npm run build` puis `npm run start:prod` (variables de `backend/.env.example`, `FRONTEND_URL` = domaine du site).
+  Ne pas lancer `npm run setup` ni `seed:demo-orders` sur une base de production (ou alors avec `NODE_ENV=production` :
+  les comptes de démonstration, dont les mots de passe sont publics, ne sont alors pas créés).
 - Site : `npm run build`, puis servir `frontend/dist/frontend/browser` (routes inconnues → `index.html`) en relayant
   `/api/*` vers l'API (sans le préfixe), avec l'en-tête `X-Forwarded-Prefix: /api` (exemples de la documentation
   `/api/docs`). `npm run serve` le fait sur le port 4300 ; pour une API sur un autre
   domaine, mettre son URL dans `frontend/src/environments/environment.ts`.
-- Compléter l'identification légale du vendeur dans `frontend/src/app/core/legal-content.ts` et ses coordonnées
-  (facture, virement) dans `frontend/src/app/core/store-info.ts`.
+- Compléter l'identification légale du vendeur dans `frontend/src/app/core/content/legal-content.ts` et ses coordonnées
+  (facture, virement) dans `frontend/src/app/core/content/store-info.ts`.
 
 ## Vérifications
 
@@ -120,6 +172,10 @@ d'affilée, redémarrer l'API de test (compteur en mémoire).
 ## Sécurité
 
 - Mots de passe hachés (scrypt, sel unique) ; sessions de 7 jours révoquées après un changement de mot de passe.
+- Session dans un cookie `httpOnly` (illisible par JavaScript : une faille XSS ne peut pas voler le jeton),
+  `SameSite=Strict` (jamais envoyé depuis un autre site : protection CSRF) et `Secure` en HTTPS ; déconnexion
+  côté serveur (`POST /auth/logout`). L'en-tête `Authorization: Bearer` reste accepté pour Swagger et les clients de l'API.
+- En-têtes de sécurité HTTP posés par `helmet` (CSP, `nosniff`, protection contre l'intégration en iframe, HSTS).
 - Routes `/admin/*` réservées aux comptes `ADMIN`, rôle relu en base à chaque requête.
 - Liens de réinitialisation valables 15 minutes, à usage unique.
 - Connexion, inscription et réinitialisation limitées en nombre de tentatives par adresse IP.

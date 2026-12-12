@@ -1,4 +1,4 @@
-import { currentLang, translate } from '../core/i18n';
+import { currentLang, translate } from '../core/i18n/i18n';
 
 /**
  * Écran du moniteur 3D : la page d'accueil de ByteBazaar ouverte dans un navigateur (thème sombre),

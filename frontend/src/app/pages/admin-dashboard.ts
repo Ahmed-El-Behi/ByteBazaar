@@ -4,8 +4,8 @@ import { RouterLink } from '@angular/router';
 import { AdminNav } from '../components/admin-nav';
 import { Icon } from '../components/icon';
 import { RevenueChart } from '../components/revenue-chart';
-import { AdminApiService, type Dashboard, type DashboardPeriod } from '../core/admin-api';
-import { I18nService, LocalNamePipe, ProductNamePipe, TPipe } from '../core/i18n';
+import { AdminApiService, type Dashboard, type DashboardPeriod } from '../core/api/admin-api';
+import { I18nService, LocalNamePipe, ProductNamePipe, TPipe } from '../core/i18n/i18n';
 import {
   ORDER_STEPS,
   PAYMENT_LABELS,
@@ -14,9 +14,9 @@ import {
   PAYMENT_STATUS_LABELS,
   statusTone,
   type OrderStatus,
-} from '../core/orders-api';
-import { TndPipe } from '../core/tnd.pipe';
-import { apiErrors } from '../core/utils';
+} from '../core/api/orders-api';
+import { TndPipe } from '../core/utils/tnd.pipe';
+import { apiErrors } from '../core/utils/utils';
 
 // i18n
 const PERIODS: { days: DashboardPeriod; label: string }[] = [

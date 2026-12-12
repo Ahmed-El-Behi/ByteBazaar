@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { Request } from 'express';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { langMiddleware } from './common/i18n';
 import { validationPipe } from './common/validation';
@@ -11,8 +12,11 @@ async function bootstrap() {
   // Derrière un reverse proxy, l'adresse du visiteur vient de X-Forwarded-For (limites de tentatives
   // par IP). Par défaut, seul un proxy local est cru : un client direct ne peut pas usurper son IP.
   app.set('trust proxy', process.env.TRUST_PROXY || 'loopback');
+  // En-têtes de sécurité HTTP (nosniff, protection contre l'intégration en iframe, CSP de la documentation…)
+  app.use(helmet());
   app.enableCors({
     origin: (process.env.FRONTEND_URL ?? 'http://localhost:4200').split(','),
+    credentials: true, // cookie de session si le site est servi depuis une autre origine autorisée
   });
   // Langue des messages renvoyés (en-tête Accept-Language envoyé par le frontend)
   app.use(langMiddleware);

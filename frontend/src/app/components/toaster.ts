@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from './icon';
-import { ProductNamePipe, TPipe } from '../core/i18n';
-import { ToastService } from '../core/toast.service';
+import { ProductNamePipe, TPipe } from '../core/i18n/i18n';
+import { ToastService } from '../core/services/toast.service';
 
 /** Pile de notifications en haut à droite, sous l'en-tête. */
 @Component({

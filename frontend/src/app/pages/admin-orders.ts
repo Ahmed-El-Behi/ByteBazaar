@@ -12,8 +12,8 @@ import {
   type AdminOrderFilter,
   type AdminOrderPage,
   type AdminOrderSummary,
-} from '../core/admin-api';
-import { ProductNamePipe, TPipe, translate } from '../core/i18n';
+} from '../core/api/admin-api';
+import { ProductNamePipe, TPipe, translate } from '../core/i18n/i18n';
 import {
   PAYMENT_LABELS,
   PAYMENT_STATUS_LABELS,
@@ -22,10 +22,10 @@ import {
   statusTone,
   type OrderStatus,
   type PaymentStatus,
-} from '../core/orders-api';
-import { ToastService } from '../core/toast.service';
-import { TndPipe } from '../core/tnd.pipe';
-import { apiErrors } from '../core/utils';
+} from '../core/api/orders-api';
+import { ToastService } from '../core/services/toast.service';
+import { TndPipe } from '../core/utils/tnd.pipe';
+import { apiErrors } from '../core/utils/utils';
 
 type Filter = AdminOrderFilter;
 

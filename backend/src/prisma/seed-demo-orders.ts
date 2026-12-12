@@ -22,6 +22,22 @@ const START = new Date('2024-01-01T08:00:00+01:00');
 const CUSTOMER_COUNT = 1200;
 const LEGACY_DOMAIN = '@demo.bytebazaar.test'; // anciennes données de démonstration
 const SHIPPING_FEE = 7;
+
+// Comptes aux identifiants connus (indiqués dans le README) pour tester la boutique et l'administration sans
+// s'inscrire. Domaine .test réservé : n'appartient à personne. Jamais créés en production (mot de passe public).
+const DEMO_CLIENT = {
+  email: 'client@bytebazaar.test',
+  password: 'ClientDemo2026',
+  firstName: 'Client',
+  lastName: 'Démo',
+};
+const DEMO_ADMIN = {
+  email: 'admin@bytebazaar.test',
+  password: 'AdminDemo2026',
+  firstName: 'Admin',
+  lastName: 'Démo',
+};
+const WITH_DEMO_ACCOUNTS = process.env.NODE_ENV !== 'production';
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
@@ -509,7 +525,13 @@ async function main(): Promise<void> {
     ),
   );
   const passwordHash = await hashPassword(randomBytes(24).toString('hex'));
-  const drafts = Array.from({ length: CUSTOMER_COUNT }, () => {
+  const drafts: {
+    firstName: string;
+    lastName: string;
+    registered: number;
+    loyalty: number;
+    account?: { email: string; passwordHash: string };
+  }[] = Array.from({ length: CUSTOMER_COUNT }, () => {
     const woman = rand() < 0.42;
     const firstName = pick(woman ? WOMEN : MEN);
     const lastName = pick(LAST_NAMES);
@@ -519,6 +541,23 @@ async function main(): Promise<void> {
     const loyalty = Math.min(5, (1 / (1 - rand() * 0.95)) ** 0.6);
     return { firstName, lastName, registered, loyalty };
   }).sort((a, b) => a.registered - b.registered);
+  // Un vrai compte qui porterait déjà l'une de ces adresses n'est jamais écrasé
+  const withClient = WITH_DEMO_ACCOUNTS && !taken.has(DEMO_CLIENT.email);
+  const withAdmin = WITH_DEMO_ACCOUNTS && !taken.has(DEMO_ADMIN.email);
+  // Client de démonstration : inscrit depuis le début et toujours actif (commandes livrées et en cours)
+  if (withClient) {
+    taken.add(DEMO_CLIENT.email);
+    drafts.unshift({
+      firstName: DEMO_CLIENT.firstName,
+      lastName: DEMO_CLIENT.lastName,
+      registered: START.getTime() - 30 * DAY,
+      loyalty: 2.5,
+      account: {
+        email: DEMO_CLIENT.email,
+        passwordHash: await hashPassword(DEMO_CLIENT.password),
+      },
+    });
+  }
 
   const customers: {
     id: number;
@@ -537,8 +576,8 @@ async function main(): Promise<void> {
     const work = rand() < 0.22 ? weighted(CITIES) : null;
     const user = await prisma.user.create({
       data: {
-        email: emailFor(d.firstName, d.lastName, taken),
-        passwordHash,
+        email: d.account?.email ?? emailFor(d.firstName, d.lastName, taken),
+        passwordHash: d.account?.passwordHash ?? passwordHash,
         firstName: d.firstName,
         lastName: d.lastName,
         phone,
@@ -583,9 +622,22 @@ async function main(): Promise<void> {
       registered: d.registered,
       loyalty: d.loyalty,
       // Période d'activité : d'un mois à environ deux ans, puis le client ne commande plus
-      activeUntil: d.registered + (30 + 720 * rand() ** 1.3) * DAY,
+      activeUntil: d.account
+        ? Infinity
+        : d.registered + (30 + 720 * rand() ** 1.3) * DAY,
     });
   }
+  if (withAdmin)
+    await prisma.user.create({
+      data: {
+        email: DEMO_ADMIN.email,
+        passwordHash: await hashPassword(DEMO_ADMIN.password),
+        firstName: DEMO_ADMIN.firstName,
+        lastName: DEMO_ADMIN.lastName,
+        role: 'ADMIN',
+        isDemo: true,
+      },
+    });
   /** Un client inscrit et encore actif à cette date, tiré proportionnellement à sa fidélité */
   function customerAt(time: number) {
     const active = customers.filter(
@@ -609,6 +661,99 @@ async function main(): Promise<void> {
   const pending: Promise<unknown>[] = [];
   const perYear = new Map<number, number>();
   let created = 0;
+  /** Crée une commande cohérente avec sa date ; statut et paiement imposables (client de démonstration) */
+  async function addOrder(
+    customer: (typeof customers)[number],
+    createdAt: Date,
+    forced?: { status: OrderStatus; method: PaymentMethod },
+  ) {
+    const ageDays = (now - createdAt.getTime()) / DAY;
+    const status = forced?.status ?? statusForAge(ageDays);
+    const events = timeline(createdAt, status, now);
+    const reached = new Set(events.map((e) => e.status));
+    const method = forced?.method ?? weighted(PAYMENTS);
+    const payStatus = paymentStatus(method, status, reached);
+
+    const lines = new Map<
+      number,
+      { product: (typeof products)[number]; quantity: number }
+    >();
+    const lineCount = weighted([
+      [1, 5],
+      [2, 3],
+      [3, 2],
+      [4, 1],
+    ] as [number, number][]);
+    while (lines.size < lineCount) {
+      // Les produits les plus populaires sont plus souvent commandés
+      const product = products[Math.floor(rand() ** 2 * products.length)];
+      const multiple = ['memoire-ram', 'stockage'].includes(
+        product.category.slug,
+      );
+      lines.set(product.id, {
+        product,
+        quantity: multiple && rand() < 0.4 ? 2 : 1,
+      });
+    }
+    const subtotal = [...lines.values()].reduce(
+      (sum, l) => sum + Number(l.product.price) * l.quantity,
+      0,
+    );
+
+    let reference: string;
+    do {
+      reference = `BB-${createdAt.getTime().toString().slice(-6)}-${Math.floor(
+        rand() * 1000,
+      )
+        .toString()
+        .padStart(3, '0')}`;
+    } while (references.has(reference));
+    references.add(reference);
+
+    const at = (s: OrderStatus) =>
+      events.find((e) => e.status === s)?.createdAt ?? null;
+    pending.push(
+      prisma.order.create({
+        data: {
+          reference,
+          userId: customer.id,
+          status,
+          paymentMethod: method,
+          paymentStatus: payStatus,
+          subtotal,
+          shippingFee: SHIPPING_FEE,
+          total: subtotal + SHIPPING_FEE,
+          shippingName: `${customer.firstName} ${customer.lastName}`,
+          shippingPhone: customer.phone,
+          shippingAddress: customer.address,
+          createdAt,
+          paidAt:
+            payStatus === 'PAID' || payStatus === 'REFUNDED'
+              ? method === 'CARD' || method === 'PAYPAL'
+                ? createdAt
+                : (at('DELIVERED') ?? at('PREPARING'))
+              : null,
+          shippedAt: at('SHIPPED'),
+          deliveredAt: at('DELIVERED'),
+          items: {
+            create: [...lines.values()].map((l) => ({
+              productId: l.product.id,
+              productName: l.product.name,
+              unitPrice: l.product.price,
+              quantity: l.quantity,
+            })),
+          },
+          events: { create: events },
+        },
+      }),
+    );
+    // Écritures par lots de 25 en parallèle
+    if (pending.length >= 25) await Promise.all(pending.splice(0));
+    const year = createdAt.getFullYear();
+    perYear.set(year, (perYear.get(year) ?? 0) + 1);
+    created++;
+  }
+
   for (let dayStart = START.getTime(); dayStart < now; dayStart += DAY) {
     const progress = (dayStart - START.getTime()) / span;
     const date = new Date(dayStart);
@@ -622,92 +767,20 @@ async function main(): Promise<void> {
       );
       const customer = customerAt(createdAt.getTime());
       if (!customer) continue;
-      const ageDays = (now - createdAt.getTime()) / DAY;
-      const status = statusForAge(ageDays);
-      const events = timeline(createdAt, status, now);
-      const reached = new Set(events.map((e) => e.status));
-      const method = weighted(PAYMENTS);
-      const payStatus = paymentStatus(method, status, reached);
-
-      const lines = new Map<
-        number,
-        { product: (typeof products)[number]; quantity: number }
-      >();
-      const lineCount = weighted([
-        [1, 5],
-        [2, 3],
-        [3, 2],
-        [4, 1],
-      ] as [number, number][]);
-      while (lines.size < lineCount) {
-        // Les produits les plus populaires sont plus souvent commandés
-        const product = products[Math.floor(rand() ** 2 * products.length)];
-        const multiple = ['memoire-ram', 'stockage'].includes(
-          product.category.slug,
-        );
-        lines.set(product.id, {
-          product,
-          quantity: multiple && rand() < 0.4 ? 2 : 1,
-        });
-      }
-      const subtotal = [...lines.values()].reduce(
-        (sum, l) => sum + Number(l.product.price) * l.quantity,
-        0,
-      );
-
-      let reference: string;
-      do {
-        reference = `BB-${createdAt.getTime().toString().slice(-6)}-${Math.floor(
-          rand() * 1000,
-        )
-          .toString()
-          .padStart(3, '0')}`;
-      } while (references.has(reference));
-      references.add(reference);
-
-      const at = (s: OrderStatus) =>
-        events.find((e) => e.status === s)?.createdAt ?? null;
-      pending.push(
-        prisma.order.create({
-          data: {
-            reference,
-            userId: customer.id,
-            status,
-            paymentMethod: method,
-            paymentStatus: payStatus,
-            subtotal,
-            shippingFee: SHIPPING_FEE,
-            total: subtotal + SHIPPING_FEE,
-            shippingName: `${customer.firstName} ${customer.lastName}`,
-            shippingPhone: customer.phone,
-            shippingAddress: customer.address,
-            createdAt,
-            paidAt:
-              payStatus === 'PAID' || payStatus === 'REFUNDED'
-                ? method === 'CARD' || method === 'PAYPAL'
-                  ? createdAt
-                  : (at('DELIVERED') ?? at('PREPARING'))
-                : null,
-            shippedAt: at('SHIPPED'),
-            deliveredAt: at('DELIVERED'),
-            items: {
-              create: [...lines.values()].map((l) => ({
-                productId: l.product.id,
-                productName: l.product.name,
-                unitPrice: l.product.price,
-                quantity: l.quantity,
-              })),
-            },
-            events: { create: events },
-          },
-        }),
-      );
-      // Écritures par lots de 25 en parallèle
-      if (pending.length >= 25) await Promise.all(pending.splice(0));
-      const year = createdAt.getFullYear();
-      perYear.set(year, (perYear.get(year) ?? 0) + 1);
-      created++;
+      await addOrder(customer, createdAt);
     }
+  }
+  // Client de démonstration : une commande en route et une autre tout juste passée (suivi, annulation)
+  const demoClient = customers.find((c) => c.activeUntil === Infinity);
+  if (demoClient) {
+    await addOrder(demoClient, new Date(now - 2 * DAY), {
+      status: 'SHIPPED',
+      method: 'CARD',
+    });
+    await addOrder(demoClient, new Date(now - 2 * HOUR), {
+      status: 'PENDING',
+      method: 'CASH_ON_DELIVERY',
+    });
   }
   await Promise.all(pending);
 
@@ -731,6 +804,15 @@ async function main(): Promise<void> {
   console.log(
     `Chiffre d'affaires (hors annulations) : ${Number(revenue._sum.total ?? 0).toFixed(3)} TND`,
   );
+  if (withClient || withAdmin) {
+    console.log('Comptes de démonstration :');
+    if (withClient)
+      console.log(`  client : ${DEMO_CLIENT.email} / ${DEMO_CLIENT.password}`);
+    if (withAdmin)
+      console.log(`  admin  : ${DEMO_ADMIN.email} / ${DEMO_ADMIN.password}`);
+  } else if (!WITH_DEMO_ACCOUNTS) {
+    console.log('Comptes de démonstration non créés (NODE_ENV=production).');
+  }
   console.log('====================================\n');
 }
 

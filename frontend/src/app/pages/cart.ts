@@ -1,11 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { Icon } from '../components/icon';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../core/auth-service';
-import { CartStateService } from '../core/cart.service';
-import { SHIPPING_FEE } from '../core/models';
-import { TndPipe } from '../core/tnd.pipe';
-import { ProductNamePipe, TPipe } from '../core/i18n';
+import { AuthService } from '../core/auth/auth-service';
+import { CartStateService } from '../core/services/cart.service';
+import { SHIPPING_FEE } from '../core/api/models';
+import { TndPipe } from '../core/utils/tnd.pipe';
+import { ProductNamePipe, TPipe } from '../core/i18n/i18n';
 
 @Component({
   selector: 'app-cart-page',

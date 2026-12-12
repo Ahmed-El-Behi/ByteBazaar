@@ -8,6 +8,7 @@ import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 import { PrismaService } from '../prisma/prisma.service';
 import { tr } from '../common/i18n';
+import { sessionTokenFrom } from './session-cookie';
 
 export type RoleName = 'CUSTOMER' | 'ADMIN';
 export interface AuthUser {
@@ -31,8 +32,8 @@ export class JwtAuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthedRequest>();
-    const [type, token] = (request.headers.authorization ?? '').split(' ');
-    if (type !== 'Bearer' || !token) {
+    const token = sessionTokenFrom(request.headers);
+    if (!token) {
       throw new UnauthorizedException(
         tr('Connexion requise', 'Login required'),
       );

@@ -11,10 +11,10 @@ import {
 } from '@angular/core';
 import { Icon } from './components/icon';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthService } from './core/auth-service';
-import { CartStateService } from './core/cart.service';
-import { ThemeService } from './core/theme.service';
-import { I18nService, TPipe } from './core/i18n';
+import { AuthService } from './core/auth/auth-service';
+import { CartStateService } from './core/services/cart.service';
+import { ThemeService } from './core/services/theme.service';
+import { I18nService, TPipe } from './core/i18n/i18n';
 import { Cursor } from './components/cursor';
 import { Toaster } from './components/toaster';
 import { Ambient } from './components/ambient';

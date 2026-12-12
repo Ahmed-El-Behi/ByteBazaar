@@ -1,4 +1,7 @@
-import { localProductName, translate } from './i18n';
+import { loadEnglish, localProductName, translate } from './i18n';
+
+// Le dictionnaire anglais est chargé à la demande
+beforeAll(() => loadEnglish());
 
 describe('translate', () => {
   it('returns the French text unchanged in French', () => {

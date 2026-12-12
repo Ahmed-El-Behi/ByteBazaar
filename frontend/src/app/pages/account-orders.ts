@@ -3,16 +3,16 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../components/icon';
 import { OrderTimeline } from '../components/order-timeline';
-import { ProductNamePipe, TPipe } from '../core/i18n';
+import { ProductNamePipe, TPipe } from '../core/i18n/i18n';
 import {
   OrdersApi,
   STATUS_LABELS,
   statusTone,
   type Order,
   type OrderStatus,
-} from '../core/orders-api';
-import { TndPipe } from '../core/tnd.pipe';
-import { apiErrors } from '../core/utils';
+} from '../core/api/orders-api';
+import { TndPipe } from '../core/utils/tnd.pipe';
+import { apiErrors } from '../core/utils/utils';
 
 type Filter = 'all' | 'active' | 'delivered' | 'cancelled';
 

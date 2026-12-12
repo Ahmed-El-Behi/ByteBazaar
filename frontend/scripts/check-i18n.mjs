@@ -2,12 +2,12 @@
 //   node scripts/check-i18n.mjs        (depuis frontend/)
 // Repère les textes passés au pipe « | t » (y compris « (a ? 'x' : 'y') | t »),
 // à t('…') / translate('…') et les champs marqués « i18n » (label/title/text…) ;
-// signale ceux absents de src/app/core/i18n-en.ts, et les {paramètres} différents.
+// signale ceux absents de src/app/core/i18n/i18n-en.ts, et les {paramètres} différents.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const APP = new URL('../src/app/', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
-const DICT = join(APP, 'core', 'i18n-en.ts');
+const DICT = join(APP, 'core', 'i18n', 'i18n-en.ts');
 
 const files = [];
 (function walk(dir) {

@@ -3,11 +3,16 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { AdminApiService, type StockMovement } from '../core/admin-api';
-import { API_URL, type ProductDetail, type Paginated, type ProductListItem } from '../core/models';
-import { TndPipe } from '../core/tnd.pipe';
-import { apiErrors } from '../core/utils';
-import { ProductNamePipe, TPipe, translate } from '../core/i18n';
+import { AdminApiService, type StockMovement } from '../core/api/admin-api';
+import {
+  API_URL,
+  type ProductDetail,
+  type Paginated,
+  type ProductListItem,
+} from '../core/api/models';
+import { TndPipe } from '../core/utils/tnd.pipe';
+import { apiErrors } from '../core/utils/utils';
+import { ProductNamePipe, TPipe, translate } from '../core/i18n/i18n';
 
 @Component({
   standalone: true,

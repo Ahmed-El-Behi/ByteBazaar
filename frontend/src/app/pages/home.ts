@@ -9,14 +9,14 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
-import { CatalogApi } from '../core/catalog-api';
-import { Brand, CategoryNode, Paginated, ProductListItem } from '../core/models';
-import { TndPipe } from '../core/tnd.pipe';
+import { CatalogApi } from '../core/api/catalog-api';
+import { Brand, CategoryNode, Paginated, ProductListItem } from '../core/api/models';
+import { TndPipe } from '../core/utils/tnd.pipe';
 import { ProductCard } from '../components/product-card';
 import { Icon, type IconName } from '../components/icon';
 import { CountUp, Reveal } from '../components/reveal';
-import { categoryIcon } from '../core/category-icon';
-import { LocalNamePipe, ProductNamePipe, TPipe } from '../core/i18n';
+import { categoryIcon } from '../core/content/category-icon';
+import { LocalNamePipe, ProductNamePipe, TPipe } from '../core/i18n/i18n';
 
 /** Marques connues mises en avant dans le bandeau défilant (seules celles présentes en base s'affichent) */
 const FEATURED_BRANDS = [

@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductListItem } from '../core/models';
-import { TndPipe } from '../core/tnd.pipe';
-import { LocalNamePipe, ProductNamePipe, TPipe } from '../core/i18n';
-import { CartStateService } from '../core/cart.service';
-import { ToastService } from '../core/toast.service';
-import { apiErrors } from '../core/utils';
+import { ProductListItem } from '../core/api/models';
+import { TndPipe } from '../core/utils/tnd.pipe';
+import { LocalNamePipe, ProductNamePipe, TPipe } from '../core/i18n/i18n';
+import { CartStateService } from '../core/services/cart.service';
+import { ToastService } from '../core/services/toast.service';
+import { apiErrors } from '../core/utils/utils';
 import { Icon } from './icon';
 
 @Component({

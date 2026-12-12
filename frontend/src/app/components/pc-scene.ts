@@ -19,10 +19,10 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { FXAAPass } from 'three/examples/jsm/postprocessing/FXAAPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { PC_SLOTS, type Slot } from '../core/configurator-api';
+import { PC_SLOTS, type Slot } from '../core/api/configurator-api';
 import { DESK_TARGET } from './desk-model';
 import { Icon } from './icon';
-import { ProductNamePipe, TPipe } from '../core/i18n';
+import { ProductNamePipe, TPipe } from '../core/i18n/i18n';
 import { PcModel, type HoverTarget, type SceneMode, type Selection } from './pc-model';
 
 /** Cadrage de chaque vue : point visé, position de départ et limites de la caméra */

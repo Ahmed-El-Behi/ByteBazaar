@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
-import { adminGuard } from './core/admin.guard';
-import { authGuard } from './core/auth-guard';
-import { pendingChangesGuard } from './core/pending-changes.guard';
+import { adminGuard } from './core/auth/admin.guard';
+import { authGuard } from './core/auth/auth-guard';
+import { pendingChangesGuard } from './core/auth/pending-changes.guard';
 import { HomePage } from './pages/home';
 import { ProductListPage } from './pages/product-list';
 
@@ -138,6 +138,11 @@ export const routes: Routes = [
     title: 'Gestion des stocks · Admin ByteBazaar',
   },
 
-  { path: '**', redirectTo: '' },
+  // Adresse inconnue : vraie page 404 (aide à retrouver son chemin) plutôt qu'un retour muet à l'accueil
+  {
+    path: '**',
+    loadComponent: () => import('./pages/not-found').then((m) => m.NotFoundPage),
+    title: 'Page introuvable · ByteBazaar',
+  },
 ];
 // /i18n

@@ -65,6 +65,30 @@ test.describe('téléphone (390 × 844)', () => {
   }
 });
 
+test('adresse inconnue : page 404 non indexée, avec recherche', async ({ page }) => {
+  await page.goto('/cette-page-nexiste-pas');
+  await expect(page.getByRole('heading', { name: 'Page introuvable' })).toBeVisible();
+  await expect(page).toHaveTitle('Page introuvable · ByteBazaar');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await page.getByRole('searchbox', { name: 'Rechercher un produit' }).fill('ryzen');
+  await page.locator('main').getByRole('button', { name: 'Rechercher' }).click();
+  await expect(page).toHaveURL(/\/produits\?q=ryzen/);
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+});
+
+test('description <meta> propre à chaque page', async ({ page }) => {
+  await page.goto('/produits');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /^Près de 3 900 composants/,
+  );
+  await page.goto('/a-propos');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /^ByteBazaar, le bazar des composants PC/,
+  );
+});
+
 test('API : état de santé et documentation Swagger', async ({ page, request }) => {
   const health = await request.get('/api/health');
   expect(health.ok()).toBeTruthy();

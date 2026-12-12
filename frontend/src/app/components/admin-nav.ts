@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Icon } from './icon';
-import { TPipe } from '../core/i18n';
+import { TPipe } from '../core/i18n/i18n';
 
 /** Onglets de l'espace d'administration (tableau de bord, commandes, stock) */
 @Component({

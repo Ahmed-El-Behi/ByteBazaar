@@ -11,8 +11,13 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../components/icon';
-import { I18nService, TPipe } from '../core/i18n';
-import { LEGAL_CONTACT, LEGAL_DOCS, LEGAL_UPDATED, type LegalDocId } from '../core/legal-content';
+import { I18nService, TPipe } from '../core/i18n/i18n';
+import {
+  LEGAL_CONTACT,
+  LEGAL_DOCS,
+  LEGAL_UPDATED,
+  type LegalDocId,
+} from '../core/content/legal-content';
 
 /**
  * Pages juridiques : conditions générales de vente (/conditions) et politique de
