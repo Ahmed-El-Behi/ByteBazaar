@@ -1,10 +1,10 @@
 import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { ConfigurationSummary, ConfiguratorApi } from '../core/configurator-api';
-import { TndPipe } from '../core/tnd.pipe';
-import { apiErrors } from '../core/utils';
-import { TPipe } from '../core/i18n';
+import { ConfigurationSummary, ConfiguratorApi } from '../core/api/configurator-api';
+import { TndPipe } from '../core/utils/tnd.pipe';
+import { apiErrors } from '../core/utils/utils';
+import { TPipe } from '../core/i18n/i18n';
 
 @Component({
   standalone: true,

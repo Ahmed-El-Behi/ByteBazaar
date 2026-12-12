@@ -6,8 +6,8 @@ import { RouterLink } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { Icon } from '../components/icon';
 import { OrderTimeline } from '../components/order-timeline';
-import { AuthService } from '../core/auth-service';
-import { ProductNamePipe, TPipe, translate } from '../core/i18n';
+import { AuthService } from '../core/auth/auth-service';
+import { ProductNamePipe, TPipe, translate } from '../core/i18n/i18n';
 import {
   OrdersApi,
   PAYMENT_LABELS,
@@ -17,11 +17,11 @@ import {
   paymentTone,
   statusTone,
   type Order,
-} from '../core/orders-api';
-import { STORE, vatBreakdown } from '../core/store-info';
-import { ToastService } from '../core/toast.service';
-import { TndPipe } from '../core/tnd.pipe';
-import { apiErrors } from '../core/utils';
+} from '../core/api/orders-api';
+import { STORE, vatBreakdown } from '../core/content/store-info';
+import { ToastService } from '../core/services/toast.service';
+import { TndPipe } from '../core/utils/tnd.pipe';
+import { apiErrors } from '../core/utils/utils';
 
 type State = { status: 'loading' | 'notfound' | 'error' } | { status: 'ok'; order: Order };
 

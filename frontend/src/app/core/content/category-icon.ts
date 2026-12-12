@@ -1,4 +1,4 @@
-import type { IconName } from '../components/icon';
+import type { IconName } from '../../components/icon';
 
 /** Icône Lucide de chaque catégorie (d'après son slug) — accueil et catalogue. */
 export function categoryIcon(slug: string): IconName {

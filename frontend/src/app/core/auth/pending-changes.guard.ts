@@ -1,5 +1,5 @@
 import { CanDeactivateFn } from '@angular/router';
-import { translate } from './i18n';
+import { translate } from '../i18n/i18n';
 
 export interface ComponentCanDeactivate {
   canDeactivate: () => boolean;

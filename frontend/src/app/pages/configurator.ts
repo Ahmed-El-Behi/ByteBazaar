@@ -7,12 +7,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { concat, distinctUntilChanged, of, switchMap, toArray } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { AuthService } from '../core/auth-service';
-import { CartStateService } from '../core/cart.service';
-import { BuildCheck, ConfiguratorApi, ConfiguratorPart, Slot } from '../core/configurator-api';
-import { apiErrors } from '../core/utils';
+import { AuthService } from '../core/auth/auth-service';
+import { CartStateService } from '../core/services/cart.service';
+import { BuildCheck, ConfiguratorApi, ConfiguratorPart, Slot } from '../core/api/configurator-api';
+import { apiErrors } from '../core/utils/utils';
 import { PcScene } from '../components/pc-scene';
-import { I18nService, ProductNamePipe, TPipe, translate } from '../core/i18n';
+import { I18nService, ProductNamePipe, TPipe, translate } from '../core/i18n/i18n';
 
 const STORAGE_KEY = 'bytebazaar_configurator';
 const FIRST_CARDS = 18;

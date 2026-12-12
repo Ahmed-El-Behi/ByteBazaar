@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, shareReplay, throwError } from 'rxjs';
-import { I18nService } from './i18n';
+import { I18nService } from '../i18n/i18n';
 import { API_URL, type ProductListItem } from './models';
 
 type PartsResponse = { slot: Slot; items: ConfiguratorPart[]; hidden: number };

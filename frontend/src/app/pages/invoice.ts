@@ -5,12 +5,17 @@ import { RouterLink } from '@angular/router';
 import { catchError, of, switchMap } from 'rxjs';
 import { LogoMark } from '../components/logo-mark';
 import { Icon } from '../components/icon';
-import { AdminApiService } from '../core/admin-api';
-import { AuthService } from '../core/auth-service';
-import { ProductNamePipe, TPipe } from '../core/i18n';
-import { OrdersApi, PAYMENT_LABELS, PAYMENT_STATUS_LABELS, type Order } from '../core/orders-api';
-import { STORE, VAT_RATE, vatBreakdown } from '../core/store-info';
-import { TndPipe } from '../core/tnd.pipe';
+import { AdminApiService } from '../core/api/admin-api';
+import { AuthService } from '../core/auth/auth-service';
+import { ProductNamePipe, TPipe } from '../core/i18n/i18n';
+import {
+  OrdersApi,
+  PAYMENT_LABELS,
+  PAYMENT_STATUS_LABELS,
+  type Order,
+} from '../core/api/orders-api';
+import { STORE, VAT_RATE, vatBreakdown } from '../core/content/store-info';
+import { TndPipe } from '../core/utils/tnd.pipe';
 
 /**
  * Facture imprimable d'une commande (« Imprimer » ou « Enregistrer au format PDF » du

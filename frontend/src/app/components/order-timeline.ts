@@ -1,8 +1,13 @@
 import { Component, computed, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Icon, type IconName } from './icon';
-import { TPipe } from '../core/i18n';
-import { ORDER_STEPS, STATUS_LABELS, type OrderEvent, type OrderStatus } from '../core/orders-api';
+import { TPipe } from '../core/i18n/i18n';
+import {
+  ORDER_STEPS,
+  STATUS_LABELS,
+  type OrderEvent,
+  type OrderStatus,
+} from '../core/api/orders-api';
 
 const STEP_ICONS: Record<OrderStatus, IconName> = {
   PENDING: 'receipt',

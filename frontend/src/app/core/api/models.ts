@@ -1,4 +1,4 @@
-import { environment } from '../../environments/environment';
+import { environment } from '../../../environments/environment';
 
 export const API_URL = environment.apiUrl;
 export const SHIPPING_FEE = 7; // TND, doit rester identique à order.service.ts côté backend

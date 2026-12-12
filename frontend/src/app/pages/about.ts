@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Icon } from '../components/icon';
 import { RouterLink } from '@angular/router';
-import { TPipe } from '../core/i18n';
+import { TPipe } from '../core/i18n/i18n';
 
 @Component({
   selector: 'app-about-page',

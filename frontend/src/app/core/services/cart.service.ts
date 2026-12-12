@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { translate } from './i18n';
+import { translate } from '../i18n/i18n';
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import {
   EMPTY,
@@ -13,8 +13,8 @@ import {
   throwError,
   toArray,
 } from 'rxjs';
-import { AuthService } from './auth-service';
-import { Cart, CartApi } from './cart-api';
+import { AuthService } from '../auth/auth-service';
+import { Cart, CartApi } from '../api/cart-api';
 
 const GUEST_KEY = 'bytebazaar_guest_cart';
 

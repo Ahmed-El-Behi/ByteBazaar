@@ -1,18 +1,18 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { HIDDEN_SPECS, SPEC_LABELS, translateSpecValue } from '../core/spec-labels';
+import { HIDDEN_SPECS, SPEC_LABELS, translateSpecValue } from '../core/content/spec-labels';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
-import { CatalogApi } from '../core/catalog-api';
-import { ProductDetail, ProductListItem } from '../core/models';
-import { ConfiguratorApi } from '../core/configurator-api';
-import { ToastService } from '../core/toast.service';
+import { CatalogApi } from '../core/api/catalog-api';
+import { ProductDetail, ProductListItem } from '../core/api/models';
+import { ConfiguratorApi } from '../core/api/configurator-api';
+import { ToastService } from '../core/services/toast.service';
 import { ProductCard } from '../components/product-card';
 import { Icon } from '../components/icon';
-import { TndPipe } from '../core/tnd.pipe';
-import { CartStateService } from '../core/cart.service';
-import { apiErrors } from '../core/utils';
+import { TndPipe } from '../core/utils/tnd.pipe';
+import { CartStateService } from '../core/services/cart.service';
+import { apiErrors } from '../core/utils/utils';
 import {
   I18nService,
   LocalNamePipe,
@@ -20,7 +20,7 @@ import {
   TPipe,
   localProductName,
   translate,
-} from '../core/i18n';
+} from '../core/i18n/i18n';
 
 type State =
   | { status: 'loading' | 'notfound' | 'error'; product: null }

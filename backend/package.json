@@ -22,7 +22,8 @@
     "test:debug": "node --inspect-brk --experimental-vm-modules -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/jest-e2e.json",
     "postinstall": "prisma skills sync || exit 0",
-    "seed:demo-orders": "tsx src/prisma/seed-demo-orders.ts"
+    "seed:demo-orders": "tsx src/prisma/seed-demo-orders.ts",
+    "setup": "prisma migrate deploy --config prisma7.config.ts && npm run seed && npm run seed:stock && npm run seed:demo-orders"
   },
   "dependencies": {
     "@nestjs-modules/mailer": "^4.0.0",
@@ -37,6 +38,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "handlebars": "^4.7.10",
+    "helmet": "^8.3.1",
     "nodemailer": "^10.3.1",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",

@@ -2,7 +2,7 @@
 // Le PC est posé à droite du bureau (x ≈ 0), le poste occupe la gauche.
 
 import * as THREE from 'three';
-import type { ConfiguratorPart } from '../core/configurator-api';
+import type { ConfiguratorPart } from '../core/api/configurator-api';
 import type { Builder } from './pc-model';
 import { drawSitePreview } from './screen-preview';
 import { canvasTexture, isRgb, isWhite, productColor, seeded } from './three-utils';

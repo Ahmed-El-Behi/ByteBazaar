@@ -2,8 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, finalize, of, shareReplay, tap } from 'rxjs';
-import { API_URL, AuthResponse, AuthUser, RegisterInput } from './models';
-import { readToken, writeToken } from './token-storage';
+import { API_URL, AuthResponse, AuthUser, RegisterInput } from '../api/models';
+import { readSessionHint, writeSessionHint } from './session-hint';
 
 export interface UpdateProfileInput {
   firstName?: string;
@@ -18,25 +18,26 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
 
-  private readonly tokenSignal = signal<string | null>(readToken());
+  // Indicateur « connecté » (le jeton lui-même est dans un cookie httpOnly, illisible ici)
+  private readonly session = signal(readSessionHint());
 
   readonly user = signal<AuthUser | null>(null);
-  readonly isLoggedIn = computed(() => this.tokenSignal() !== null);
+  readonly isLoggedIn = computed(() => this.session());
   readonly isAdmin = computed(() => this.user()?.role === 'ADMIN');
 
   // Requête /auth/me en cours (partagée entre les appelants)
   private pendingUser: Observable<AuthUser | null> | null = null;
 
   constructor() {
-    if (this.tokenSignal()) this.ensureUser().subscribe();
+    if (this.session()) this.ensureUser().subscribe();
   }
 
   ensureUser(): Observable<AuthUser | null> {
-    if (this.user() || !this.tokenSignal()) return of(this.user());
+    if (this.user() || !this.session()) return of(this.user());
     this.pendingUser ??= this.http.get<AuthUser>(`${API_URL}/auth/me`).pipe(
       tap((user) => this.user.set(user)),
       catchError((error) => {
-        // Token expiré ou invalide : on déconnecte. Une panne réseau ne déconnecte pas.
+        // Session expirée ou invalide : on déconnecte. Une panne réseau ne déconnecte pas.
         if (error.status === 401) this.clear();
         return of(null);
       }),
@@ -78,19 +79,25 @@ export class AuthService {
   }
 
   logout() {
+    // Le cookie httpOnly ne peut être effacé que par l'API ; hors ligne, on se déconnecte quand même ici
+    this.http
+      .post(`${API_URL}/auth/logout`, {})
+      .pipe(catchError(() => of(null)))
+      .subscribe();
     this.clear();
     this.router.navigateByUrl('/');
   }
 
+  // Le cookie de session est posé par l'API ; le jeton aussi renvoyé (Swagger, clients) n'est pas conservé
   private setSession(res: AuthResponse) {
-    writeToken(res.accessToken);
-    this.tokenSignal.set(res.accessToken);
+    writeSessionHint(true);
+    this.session.set(true);
     this.user.set(res.user);
   }
 
   private clear() {
-    writeToken(null);
-    this.tokenSignal.set(null);
+    writeSessionHint(false);
+    this.session.set(false);
     this.user.set(null);
   }
 }

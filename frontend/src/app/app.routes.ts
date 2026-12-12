@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
-import { adminGuard } from './core/admin.guard';
-import { authGuard } from './core/auth-guard';
-import { pendingChangesGuard } from './core/pending-changes.guard';
+import { adminGuard } from './core/auth/admin.guard';
+import { authGuard } from './core/auth/auth-guard';
+import { pendingChangesGuard } from './core/auth/pending-changes.guard';
 import { HomePage } from './pages/home';
 import { ProductListPage } from './pages/product-list';
 

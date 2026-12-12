@@ -12,9 +12,9 @@ import {
   type ConfiguratorPart,
   type FormFactor,
   type Slot,
-} from '../core/configurator-api';
+} from '../core/api/configurator-api';
 import { buildDesk, buildHeadset, buildKeyboard, buildMonitor, buildMouse } from './desk-model';
-import { currentLang } from '../core/i18n';
+import { currentLang } from '../core/i18n/i18n';
 import { canvasTexture, seeded } from './three-utils';
 import { mergeStaticMeshes } from './three-merge';
 

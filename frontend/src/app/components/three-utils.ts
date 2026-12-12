@@ -1,6 +1,6 @@
 // Utilitaires partagés par les modèles 3D du configurateur (PC et bureau).
 import * as THREE from 'three';
-import type { ConfiguratorPart } from '../core/configurator-api';
+import type { ConfiguratorPart } from '../core/api/configurator-api';
 
 /** Produit blanc ? (couleur indiquée dans le nom : « White » / « Blanc ») */
 export const isWhite = (part: ConfiguratorPart | null) =>

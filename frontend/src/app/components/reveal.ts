@@ -8,7 +8,7 @@ import {
   input,
   untracked,
 } from '@angular/core';
-import { I18nService } from '../core/i18n';
+import { I18nService } from '../core/i18n/i18n';
 
 /**
  * Apparition douce au défilement : l'élément glisse et s'affiche quand il entre dans l'écran.

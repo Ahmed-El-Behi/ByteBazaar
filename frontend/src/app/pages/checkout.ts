@@ -9,14 +9,14 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../core/auth-service';
-import { Address, CartApi } from '../core/cart-api';
-import { OrdersApi, type PaymentMethod } from '../core/orders-api';
-import { CartStateService } from '../core/cart.service';
-import { SHIPPING_FEE } from '../core/models';
-import { TndPipe } from '../core/tnd.pipe';
-import { apiErrors } from '../core/utils';
-import { ProductNamePipe, TPipe, translate } from '../core/i18n';
+import { AuthService } from '../core/auth/auth-service';
+import { Address, CartApi } from '../core/api/cart-api';
+import { OrdersApi, type PaymentMethod } from '../core/api/orders-api';
+import { CartStateService } from '../core/services/cart.service';
+import { SHIPPING_FEE } from '../core/api/models';
+import { TndPipe } from '../core/utils/tnd.pipe';
+import { apiErrors } from '../core/utils/utils';
+import { ProductNamePipe, TPipe, translate } from '../core/i18n/i18n';
 
 const GOVERNORATES = [
   'Ariana',

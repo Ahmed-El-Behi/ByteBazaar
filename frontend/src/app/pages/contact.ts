@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { Icon } from '../components/icon';
 import { FormsModule } from '@angular/forms';
-import { TPipe } from '../core/i18n';
+import { TPipe } from '../core/i18n/i18n';
 
 @Component({
   selector: 'app-contact-page',

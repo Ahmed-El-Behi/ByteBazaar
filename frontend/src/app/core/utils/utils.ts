@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { translate } from './i18n';
+import { translate } from '../i18n/i18n';
 
 // Transforme une erreur HTTP du backend en liste de messages lisibles
 export function apiErrors(error: unknown): string[] {

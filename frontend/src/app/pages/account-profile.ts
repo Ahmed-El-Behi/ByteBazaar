@@ -2,11 +2,11 @@ import { Component, inject, signal, HostListener, effect } from '@angular/core';
 import { Icon } from '../components/icon';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../core/auth-service';
-import { CartApi, Address } from '../core/cart-api';
-import { ComponentCanDeactivate } from '../core/pending-changes.guard';
-import { apiErrors } from '../core/utils';
-import { TPipe, translate } from '../core/i18n';
+import { AuthService } from '../core/auth/auth-service';
+import { CartApi, Address } from '../core/api/cart-api';
+import { ComponentCanDeactivate } from '../core/auth/pending-changes.guard';
+import { apiErrors } from '../core/utils/utils';
+import { TPipe, translate } from '../core/i18n/i18n';
 
 @Component({
   standalone: true,

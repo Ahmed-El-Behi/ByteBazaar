@@ -6,13 +6,16 @@ import {
   Patch,
   Post,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RateLimit, RateLimitGuard } from '../common/rate-limit.guard';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import type { AuthedRequest } from './jwt-auth.guard';
+import { clearSessionCookie, setSessionCookie } from './session-cookie';
 import {
   ForgotPasswordDto,
   LoginDto,
@@ -32,24 +35,46 @@ export class AuthController {
   @ApiOperation({
     summary: 'Créer un compte',
     description:
-      'Renvoie le jeton de session et le profil. 10 essais / 15 min.',
+      'Ouvre la session (cookie httpOnly) et renvoie aussi le jeton et le profil. 10 essais / 15 min.',
   })
   @Post('register')
   @RateLimit(10, FIFTEEN_MINUTES)
-  register(@Body() body: RegisterDto) {
-    return this.auth.register(body);
+  async register(
+    @Body() body: RegisterDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const session = await this.auth.register(body);
+    setSessionCookie(req, res, session.accessToken);
+    return session;
   }
 
   @ApiOperation({
     summary: 'Se connecter',
     description:
-      'Renvoie le jeton de session (à utiliser dans « Authorize »). 10 essais / 15 min.',
+      'Ouvre la session (cookie httpOnly, utilisé par le site) et renvoie aussi le jeton, à coller dans « Authorize ». 10 essais / 15 min.',
   })
   @Post('login')
   @HttpCode(200)
   @RateLimit(10, FIFTEEN_MINUTES)
-  login(@Body() body: LoginDto) {
-    return this.auth.login(body);
+  async login(
+    @Body() body: LoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const session = await this.auth.login(body);
+    setSessionCookie(req, res, session.accessToken);
+    return session;
+  }
+
+  @ApiOperation({
+    summary: 'Se déconnecter',
+    description: 'Efface le cookie de session.',
+  })
+  @Post('logout')
+  @HttpCode(204)
+  logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    clearSessionCookie(req, res);
   }
 
   // Envoie un lien de réinitialisation (valable 15 min, utilisable une seule fois)

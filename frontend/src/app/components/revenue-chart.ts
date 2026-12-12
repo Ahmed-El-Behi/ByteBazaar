@@ -8,7 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { I18nService, TPipe } from '../core/i18n';
+import { I18nService, TPipe } from '../core/i18n/i18n';
 
 export interface RevenuePoint {
   bucket: string;

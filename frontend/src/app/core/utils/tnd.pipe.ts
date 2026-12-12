@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
-import { I18nService } from './i18n';
+import { I18nService } from '../i18n/i18n';
 
 const formatters = new Map<string, Intl.NumberFormat>();
 

@@ -1,9 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '../core/auth-service';
-import { RegisterInput } from '../core/models';
-import { apiErrors, safeRedirect } from '../core/utils';
-import { TPipe } from '../core/i18n';
+import { AuthService } from '../core/auth/auth-service';
+import { RegisterInput } from '../core/api/models';
+import { apiErrors, safeRedirect } from '../core/utils/utils';
+import { TPipe } from '../core/i18n/i18n';
 
 @Component({
   selector: 'app-register',

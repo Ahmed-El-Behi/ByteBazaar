@@ -3,9 +3,9 @@ import { Icon } from '../components/icon';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { AuthService } from '../core/auth-service';
-import { apiErrors } from '../core/utils';
-import { TPipe, translate } from '../core/i18n';
+import { AuthService } from '../core/auth/auth-service';
+import { apiErrors } from '../core/utils/utils';
+import { TPipe, translate } from '../core/i18n/i18n';
 
 @Component({
   standalone: true,

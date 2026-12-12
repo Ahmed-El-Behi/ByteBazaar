@@ -1,9 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { Icon } from '../components/icon';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '../core/auth-service';
-import { apiErrors, safeRedirect } from '../core/utils';
-import { TPipe, translate } from '../core/i18n';
+import { AuthService } from '../core/auth/auth-service';
+import { apiErrors, safeRedirect } from '../core/utils/utils';
+import { TPipe, translate } from '../core/i18n/i18n';
 
 @Component({
   selector: 'app-login',

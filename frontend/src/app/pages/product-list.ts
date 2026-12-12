@@ -3,11 +3,11 @@ import { Icon } from '../components/icon';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { catchError, of, switchMap, tap } from 'rxjs';
-import { CatalogApi } from '../core/catalog-api';
-import { Brand, CategoryNode, Paginated, ProductListItem } from '../core/models';
+import { CatalogApi } from '../core/api/catalog-api';
+import { Brand, CategoryNode, Paginated, ProductListItem } from '../core/api/models';
 import { ProductCard } from '../components/product-card';
-import { I18nService, LocalNamePipe, TPipe } from '../core/i18n';
-import { categoryIcon } from '../core/category-icon';
+import { I18nService, LocalNamePipe, TPipe } from '../core/i18n/i18n';
+import { categoryIcon } from '../core/content/category-icon';
 
 const KEYS = ['category', 'brand', 'minPrice', 'maxPrice', 'inStock', 'sort', 'q', 'page'];
 
