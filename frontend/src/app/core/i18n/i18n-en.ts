@@ -706,4 +706,13 @@ export const EN: Record<string, string> = {
   'À réapprovisionner': 'To restock',
   'À traiter': 'To process',
   "Évolution du chiffre d'affaires": 'Revenue over time',
+
+  // Page 404
+  'Page introuvable · ByteBazaar': 'Page not found · ByteBazaar',
+  'Page introuvable': 'Page not found',
+  'La page que vous cherchez n’existe pas ou a été déplacée.':
+    'The page you are looking for does not exist or has been moved.',
+  'Rechercher un produit': 'Search for a product',
+  'Pages principales': 'Main pages',
+  'Retour à l’accueil': 'Back to home',
 };

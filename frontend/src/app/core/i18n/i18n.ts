@@ -1,11 +1,11 @@
 // Traduction FR (par défaut) / EN. La clé est le texte français :
 //   {{ 'Voir le catalogue' | t }}   {{ '{n} produits' | t: { n: total } }}   translate('Panier vide')
 // Les traductions anglaises sont dans i18n-en.ts ; un texte absent s'affiche en français.
+// Ce dictionnaire (35 ko) est chargé à la demande : la plupart des visiteurs restent en français.
 
 import { Injectable, Pipe, PipeTransform, effect, inject, isDevMode, signal } from '@angular/core';
-import { Title } from '@angular/platform-browser';
+import { Meta, Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
-import { EN } from './i18n-en';
 
 export type Lang = 'fr' | 'en';
 export type TParams = Record<string, string | number | null | undefined>;
@@ -23,6 +23,18 @@ function readLang(): Lang {
 /** Langue courante, lisible hors injection (intercepteur HTTP, utilitaires). */
 let current: Lang = readLang();
 export const currentLang = () => current;
+
+/** Dictionnaire anglais, vide tant qu'il n'est pas chargé */
+let EN: Record<string, string> = {};
+let englishLoaded: Promise<void> | null = null;
+
+/** Charge le dictionnaire anglais une seule fois (avant le démarrage si l'anglais est choisi, sinon au calme) */
+export function loadEnglish(): Promise<void> {
+  englishLoaded ??= import('./i18n-en').then((m) => {
+    EN = m.EN;
+  });
+  return englishLoaded;
+}
 
 const warned = new Set<string>();
 
@@ -46,6 +58,12 @@ export class I18nService {
   readonly lang = signal<Lang>(current);
 
   constructor() {
+    // Visiteur en français : dictionnaire anglais récupéré une fois la page affichée et le navigateur
+    // au repos, pour que le bouton FR / EN reste instantané sans alourdir le premier chargement
+    if (typeof window !== 'undefined' && current === 'fr') {
+      const later = window.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 3000));
+      later(() => void loadEnglish());
+    }
     effect(() => {
       const lang = this.lang();
       current = lang;
@@ -59,7 +77,9 @@ export class I18nService {
   }
 
   toggle() {
-    this.lang.update((l) => (l === 'fr' ? 'en' : 'fr'));
+    if (this.lang() === 'en') this.lang.set('fr');
+    // Le dictionnaire est d'ordinaire déjà là (préchargé au calme) : la bascule est alors immédiate
+    else void loadEnglish().then(() => this.lang.set('en'));
   }
 
   /** Traduction (lit la langue : à utiliser dans un computed ou un template pour suivre le changement). */
@@ -132,10 +152,15 @@ export class ProductNamePipe implements PipeTransform {
   }
 }
 
-/** Titre de l'onglet traduit (les titres des routes sont écrits en français). */
+/**
+ * Titre de l'onglet (écrit en français dans les routes, traduit ici) et description <meta> de chaque page
+ * (core/content/page-descriptions.ts, chargé à la demande). La fiche produit pose elle-même la sienne.
+ */
 @Injectable({ providedIn: 'root' })
 export class TranslatedTitleStrategy extends TitleStrategy {
   private readonly title = inject(Title);
+  private readonly meta = inject(Meta);
+  private descriptions?: Promise<Record<string, { fr: string; en: string }>>;
   private readonly i18n = inject(I18nService);
   private last: RouterStateSnapshot | null = null;
 
@@ -151,5 +176,25 @@ export class TranslatedTitleStrategy extends TitleStrategy {
     this.last = snapshot;
     const title = this.buildTitle(snapshot);
     if (title) this.title.setTitle(this.i18n.t(title));
+
+    const paths: string[] = [];
+    for (let route = snapshot.root.firstChild; route; route = route.firstChild)
+      if (route.routeConfig?.path !== undefined) paths.push(route.routeConfig.path);
+    if (paths.includes('produits/:slug')) return; // la fiche décrit elle-même le produit affiché
+
+    this.descriptions ??= import('../content/page-descriptions').then((m) => m.PAGE_DESCRIPTIONS);
+    void this.descriptions.then((all) => {
+      if (this.last !== snapshot) return; // une autre navigation a eu lieu entre-temps
+      // La page la plus profonde l'emporte (ex. /compte/profil reprend la description de /compte)
+      const key =
+        [...paths].reverse().find((path) => all[path]) ??
+        (paths[0]?.startsWith('admin') ? 'admin' : undefined);
+      const description = key === undefined ? undefined : all[key];
+      if (description)
+        this.meta.updateTag({
+          name: 'description',
+          content: this.i18n.lang() === 'en' ? description.en : description.fr,
+        });
+    });
   }
 }

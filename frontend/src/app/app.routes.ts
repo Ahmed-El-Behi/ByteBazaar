@@ -138,6 +138,11 @@ export const routes: Routes = [
     title: 'Gestion des stocks · Admin ByteBazaar',
   },
 
-  { path: '**', redirectTo: '' },
+  // Adresse inconnue : vraie page 404 (aide à retrouver son chemin) plutôt qu'un retour muet à l'accueil
+  {
+    path: '**',
+    loadComponent: () => import('./pages/not-found').then((m) => m.NotFoundPage),
+    title: 'Page introuvable · ByteBazaar',
+  },
 ];
 // /i18n

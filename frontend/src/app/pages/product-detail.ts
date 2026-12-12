@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { HIDDEN_SPECS, SPEC_LABELS, translateSpecValue } from '../core/content/spec-labels';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { CatalogApi } from '../core/api/catalog-api';
@@ -473,6 +474,7 @@ export class ProductDetailPage {
   private configuratorApi = inject(ConfiguratorApi);
   private toast = inject(ToastService);
   readonly i18n = inject(I18nService);
+  private readonly meta = inject(Meta);
 
   slug = input.required<string>();
 
@@ -518,6 +520,17 @@ export class ProductDetailPage {
       this.suggestions.set(null);
       this.suggestionsFor = null;
       this.errorMsg.set(null);
+    });
+    // Description <meta> propre à chaque produit (route marquée ownDescription), dans la langue du site
+    effect(() => {
+      const p = this.state().product;
+      if (!p) return;
+      // La description du catalogue commence déjà par le nom du produit
+      const text = this.description(p);
+      this.meta.updateTag({
+        name: 'description',
+        content: text.length > 160 ? `${text.slice(0, 157).replace(/\s+\S*$/, '')}…` : text,
+      });
     });
   }
 
