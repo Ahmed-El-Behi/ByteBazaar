@@ -5,6 +5,7 @@ import type { Request } from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { langMiddleware } from './common/i18n';
+import { LIVE_LOG, httpLiveLog } from './common/live-log';
 import { validationPipe } from './common/validation';
 
 async function bootstrap() {
@@ -12,6 +13,8 @@ async function bootstrap() {
   // Derrière un reverse proxy, l'adresse du visiteur vient de X-Forwarded-For (limites de tentatives
   // par IP). Par défaut, seul un proxy local est cru : un client direct ne peut pas usurper son IP.
   app.set('trust proxy', process.env.TRUST_PROXY || 'loopback');
+  // Journal en direct des requêtes HTTP et SQL (LIVE_LOG=1, pour les démonstrations)
+  if (LIVE_LOG) app.use(httpLiveLog);
   // En-têtes de sécurité HTTP (nosniff, protection contre l'intégration en iframe, CSP de la documentation…)
   app.use(helmet());
   app.enableCors({

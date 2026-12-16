@@ -86,6 +86,23 @@ On peut aussi créer son propre compte avec *Inscription*. Ces deux comptes sont
 Documentation interactive de l'API (Swagger) : http://localhost:3000/docs, ou http://localhost:4200/api/docs à
 travers le site. Pour tester les routes protégées : `POST /auth/login`, puis coller le `accessToken` dans « Authorize ».
 
+### Voir les échanges site → API → base en direct
+
+Ajouter `LIVE_LOG=1` dans `backend/.env`, puis relancer l'API : son terminal affiche chaque requête reçue et, entre son
+arrivée et sa réponse, chaque requête SQL envoyée à PostgreSQL, résumée sur une ligne :
+
+```
+[HTTP] → POST /orders/checkout
+   [SQL] UPDATE Product · 2.2 ms
+   [SQL] INSERT Order · 17.1 ms
+   [SQL] INSERT StockMovement · 10.6 ms
+   [SQL] COMMIT (transaction) · 2.2 ms
+[HTTP] ← 201 POST /orders/checkout · 278 ms
+```
+
+Le contenu de la base se consulte avec Prisma Studio : `npx prisma studio --config prisma7.config.ts` (dans `backend/`),
+puis http://localhost:5555.
+
 ### En cas de problème
 
 | Message | Solution |
